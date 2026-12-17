@@ -9,14 +9,14 @@
 容器 → allocator_traits → 配置器 → 底层内存
 ```
 
-| 接口 | 行为 |
-| --- | --- |
-| `Traits::value_type` | 读取 `Alloc::value_type` |
-| `Traits::pointer` | 优先采用 `Alloc::pointer`，缺省时使用 `value_type*` |
-| `Traits::allocate(alloc, n)` | 调用配置器的 `allocate` |
-| `Traits::deallocate(alloc, p, n)` | 调用配置器的 `deallocate` |
-| `Traits::construct(alloc, p, ...)` | 调用可用的成员 `construct`，否则在指定地址构造对象 |
-| `Traits::destroy(alloc, p)` | 调用可用的成员 `destroy`，否则销毁对象 |
+| 接口                                 | 行为                                        |
+| ---------------------------------- | ----------------------------------------- |
+| `Traits::value_type`               | 读取 `Alloc::value_type`                    |
+| `Traits::pointer`                  | 优先采用 `Alloc::pointer`，缺省时使用 `value_type*` |
+| `Traits::allocate(alloc, n)`       | 调用配置器的 `allocate`                         |
+| `Traits::deallocate(alloc, p, n)`  | 调用配置器的 `deallocate`                       |
+| `Traits::construct(alloc, p, ...)` | 调用可用的成员 `construct`，否则在指定地址构造对象           |
+| `Traits::destroy(alloc, p)`        | 调用可用的成员 `destroy`，否则销毁对象                  |
 
 `alloc` 是配置器实例，`Traits` 把它作为参数接收，所以接口也能处理具有自身状态的配置器。`n` 是分配的元素数，归还本例的内存时传入与分配时相同的 `n`。
 
