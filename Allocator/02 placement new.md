@@ -1,5 +1,5 @@
 
-[[Allocator/Allocator 总览|返回总览]] · [[Allocator/01 new 和 operator new|上一篇]] · [[Allocator/03 手写简易 Allocator|下一篇 手写简易 Allocator]]
+[[Allocator/Allocator 总览|返回总览]] · [上一篇](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F01%20new%20%E5%92%8C%20operator%20new) · [下一篇 手写简易 Allocator](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F03%20%E6%89%8B%E5%86%99%E7%AE%80%E6%98%93%20Allocator)
 
 原文件 `demo02.cpp`
 

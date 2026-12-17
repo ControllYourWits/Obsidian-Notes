@@ -1,5 +1,5 @@
 
-[[Allocator/Allocator 总览|返回总览]] · [[Allocator/02 placement new|下一篇 placement new]]
+[[Allocator/Allocator 总览|返回总览]] · [下一篇 placement new](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F02%20placement%20new)
 
 原文件 `demo01.cpp`
 

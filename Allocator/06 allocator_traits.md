@@ -1,5 +1,5 @@
 
-[[Allocator/Allocator 总览|返回总览]] · [[Allocator/05 construct 与参数包|上一篇]]
+[[Allocator/Allocator 总览|返回总览]] · [上一篇](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F05%20construct%20%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8C%85)
 
 原文件 `demo06.cpp`
 
@@ -72,4 +72,4 @@ int main() {
 
 预期输出为 `42`。
 
-[[Allocator/03 手写简易 Allocator|第 03 篇]] 用简易类演示生命周期。面向标准容器的配置器还需要遵循标准规定的类型与操作接口，例如 `value_type` 和接收元素数的 `deallocate`。
+[第 03 篇](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F03%20%E6%89%8B%E5%86%99%E7%AE%80%E6%98%93%20Allocator) 用简易类演示生命周期。面向标准容器的配置器还需要遵循标准规定的类型与操作接口，例如 `value_type` 和接收元素数的 `deallocate`。

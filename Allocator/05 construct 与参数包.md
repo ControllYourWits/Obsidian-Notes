@@ -1,5 +1,5 @@
 
-[[Allocator/Allocator 总览|返回总览]] · [[Allocator/04 移动语义与完美转发|上一篇]] · [[Allocator/06 allocator_traits|下一篇 allocator_traits]]
+[[Allocator/Allocator 总览|返回总览]] · [上一篇](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F04%20%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89%E4%B8%8E%E5%AE%8C%E7%BE%8E%E8%BD%AC%E5%8F%91) · [下一篇 allocator_traits](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F06%20allocator_traits)
 
 原文件 `demo05.cpp`
 
@@ -12,7 +12,7 @@ static void construct(T* p, Args&&... args) {
 }
 ```
 
-这段成员函数取自 [[Allocator/03 手写简易 Allocator|简易 Allocator]]。`::new` 在全局作用域查找分配函数，`static_cast<void*>(p)` 让标准的定位分配形式参与匹配，避免类型专用的指针重载影响选择。`p` 指向的存储应有足够大小并满足 `T` 的对齐要求。
+这段成员函数取自 [简易 Allocator](obsidian://open?vault=Obsidian-Notes&file=Allocator%2F03%20%E6%89%8B%E5%86%99%E7%AE%80%E6%98%93%20Allocator)。`::new` 在全局作用域查找分配函数，`static_cast<void*>(p)` 让标准的定位分配形式参与匹配，避免类型专用的指针重载影响选择。`p` 指向的存储应有足够大小并满足 `T` 的对齐要求。
 
 ## 以 `std::vector<int>` 的构造为例
 
