@@ -77,7 +77,7 @@ int  main()
 
 ## 4. 内部实现原理
 
-![[Pasted image 20261222192621.png]]
+![[images/Pasted image 20261222192621.png]]
 
 它并不是简单地封装一个 `T` 和一个 `bool`，因为当 optional 为空时，内部的 `T` 对象并未被构造。
 
