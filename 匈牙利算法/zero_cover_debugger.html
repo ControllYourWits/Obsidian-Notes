@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>匈牙利算法 · 最小零覆盖调试器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172033;font:15px system-ui,sans-serif}main{max-width:1450px;margin:24px auto;padding:24px;background:white;border:1px solid #dbe2ea;border-radius:16px}h1{font-size:23px;margin:0 0 16px}h3{font-size:15px;margin:0 0 12px}.toolbar,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{font:inherit;padding:9px 14px;border:1px solid #cbd5e1;border-radius:7px;background:white;color:inherit;cursor:pointer}button.primary{background:#2563eb;color:white;border-color:#2563eb}button:disabled{opacity:.4;cursor:default}.layout{display:grid;grid-template-columns: minmax(280px, .9fr) minmax(390px,1.3fr);gap:24px;margin:20px 0}.panel{border:1px solid #dbe2ea;border-radius:10px;padding:16px;min-width:0}svg{display:block;width:100%;max-height:390px}pre{margin:0;background:#152033;color:#dbeafe;border-radius:8px;padding:10px 0;overflow:auto;height:310px;font:13px/22px monospace}.line{display:block;white-space:pre;padding:0 10px}.line.active{background:#244d91;border-left:3px solid #60a5fa;padding-left:7px}.num{display:inline-block;width:32px;color:#94a3b8;user-select:none}.legend{font-size:13px;display:flex;gap:14px;flex-wrap:wrap}.vars{font:13px/1.8 monospace;background:#f1f5f9;padding:10px;border-radius:7px;white-space:pre-wrap}.note{min-height:65px;margin:12px 0}.queue{margin-top:14px;padding:10px;background:#f1f5f9;border-radius:7px}.controls input[type=range]{flex:1;min-width:100px}.result{margin-top:10px;font-weight:600;color:#15803d}textarea{width:100%;font:14px monospace;margin:8px 0;padding:8px}details{margin-top:12px}@media(max-width:750px){main{margin:0;padding:12px}.layout{grid-template-columns:1fr}.panel{padding:10px}}
+</style><main><h1>最小零覆盖 · C++ 单步调试器</h1><div class="toolbar"><select id="example"><option value="0">0 行未匹配</option><option value="1">1 行未匹配</option><option value="2" selected>2 行未匹配</option></select><label><input type="checkbox" id="detail"> 显示 continue 等检查步骤</label><span id="stats"></span></div><details><summary>自定义矩阵（自动求最大匹配）</summary><textarea id="custom" rows="4">0 0 1
+1 0 1
+0 1 1</textarea><button id="load">加载矩阵</button> <span id="error" style="color:#dc2626"></span></details><div class="layout"><section class="panel"><h3>矩阵与搜索路径</h3><svg id="matrix" role="img" aria-label="矩阵可视化"></svg><div class="legend"><span style="color:#16a34a">◯ 匹配零</span><span style="color:#2563eb">✓ 已标记</span><span style="color:#d97706">□ 当前检查</span><span style="color:#dc2626">━ 覆盖线</span></div><div class="queue" id="queue"></div><div class="result" id="result"></div></section><section class="panel"><h3>C++ 代码执行位置</h3><pre id="code"></pre><div class="note"><strong id="stepTitle"></strong><div id="note"></div></div><div class="vars" id="vars"></div></section></div><div class="controls"><button id="reset">重置</button><button id="prev">上一步</button><button class="primary" id="next">下一步</button><button id="end">运行到结束</button><input id="seek" type="range" min="0" value="0"><span id="progress"></span></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const examples=[[[0,0,1],[0,1,0],[0,1,1]],[[0,0,1],[1,0,1],[0,1,1]],[[0,0,1,1,1],[1,0,1,1,1],[0,1,1,1,1],[0,1,1,1,1],[1,1,0,1,1]]];
+const source=`const int n = static_cast<int>(a.size());
+std::vector<bool> reached_row(n, false);
+std::fill(col_line.begin(), col_line.end(), false);
+std::queue<int> pending_rows;
+for (int u = 0; u < n; ++u) {
+    if (row_match[u] == -1) {
+        reached_row[u] = true;
+        pending_rows.push(u);
+    }
+}
+while (!pending_rows.empty()) {
+    const int u = pending_rows.front();
+    pending_rows.pop();
+    for (int v = 0; v < n; ++v) {
+        if (a[u][v] != 0 || row_match[u] == v ||
+            col_line[v]) {
+            continue;
+        }
+        col_line[v] = true;
+        const int matched_row = col_match[v];
+        if (matched_row != -1 &&
+            !reached_row[matched_row]) {
+            reached_row[matched_row] = true;
+            pending_rows.push(matched_row);
+        }
+    }
+}
+for (int u = 0; u < n; ++u) {
+    row_line[u] = !reached_row[u];
+}`.split('\n');
+let a,rm,cm,trace=[],pos=0;
+// 增广路径算法：先求零元素构成的二分图的最大匹配。
+function matching(a){const n=a.length,c=Array(n).fill(-1);function dfs(u,seen){for(let v=0;v<n;v++){if(a[u][v]!==0||seen[v])continue;seen[v]=true;if(c[v]===-1||dfs(c[v],seen)){c[v]=u;return true}}return false}for(let u=0;u<n;u++)dfs(u,Array(n).fill(false));const r=Array(n).fill(-1);c.forEach((u,v)=>{if(u!==-1)r[u]=v});return [r,c]}
+function build(){const n=a.length,r=Array(n).fill(false),c=Array(n).fill(false),q=[];trace=[];const save=(lo,hi,title,note,u=-1,v=-1,m=-1,skip=false,done=false)=>trace.push({lo,hi,title,note,u,v,m,skip,done,r:[...r],c:[...c],q:[...q]});save(1,4,'初始化','所有标记为 false，队列为空。');for(let u=0;u<n;u++){if(rm[u]===-1){r[u]=true;q.push(u);save(6,8,`标记未匹配行 R${u}`,'将未匹配行加入队列。',u)}else save(6,6,`检查 R${u}`,'已有匹配零，不入队。',u,-1,-1,true)}save(11,11,'检查队列',q.length?'开始交替搜索。':'没有未匹配行，直接画所有横线。');while(q.length){const u=q.shift();save(12,14,`取出 R${u}`,'扫描该行所有列。',u);for(let v=0;v<n;v++){const reason=a[u][v]!==0?'不是零':rm[u]===v?'当前行自己的匹配零':c[v]?'该列已标记':'';if(reason){save(15,17,`跳过 (${u}, ${v})`,reason+'，执行 continue。',u,v,-1,true);continue}c[v]=true;const m=cm[v];save(19,20,`标记 C${v}`,`找到非匹配零，标记列 C${v}，其匹配行为 R${m}。`,u,v,m);if(m!==-1&&!r[m]){r[m]=true;q.push(m);save(21,24,`反向标记 R${m}`,`沿匹配零找到 R${m}，入队后继续搜索该行其他零。`,u,v,m)}else save(21,22,'无需入队','匹配行已标记或不存在。',u,v,m,true)}save(11,11,`R${u} 扫描结束`,q.length?'继续处理队列。':'队列为空，搜索完成。',u)}save(28,30,'最终画线','未标记行画横线，已标记列画竖线。',-1,-1,-1,false,true);if(!$('detail').checked)trace=trace.filter(t=>!t.skip);pos=0;render()}
+function load(matrix){a=matrix;[rm,cm]=matching(a);build()}
+function render(){const t=trace[pos],n=a.length,d=52,b=48,w=b+n*d+8;let s='';const text=(x,y,v,color='#172033',size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;const line=(x1,y1,x2,y2,color,width=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;for(let v=0;v<n;v++)s+=text(b+v*d+d/2,18,'C'+v,t.c[v]?'#2563eb':'#172033',13)+(t.c[v]?text(b+v*d+d/2,35,'✓','#2563eb'): '');for(let u=0;u<n;u++){s+=text(15,b+u*d+d/2,'R'+u,t.r[u]?'#2563eb':'#172033',13)+(t.r[u]?text(35,b+u*d+d/2,'✓','#2563eb'): '');for(let v=0;v<n;v++){const x=b+v*d,y=b+u*d,cx=x+d/2,cy=y+d/2;s+=`<rect x="${x}" y="${y}" width="${d}" height="${d}" fill="${t.r[u]||t.c[v]?'#dbeafe':'#f8fafc'}" stroke="#cbd5e1"/>`;if(rm[u]===v)s+=`<circle cx="${cx}" cy="${cy}" r="19" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>`;s+=text(cx,cy,a[u][v],a[u][v]===0?'#172033':'#94a3b8',21);if(t.u===u&&t.v===v)s+=`<rect x="${x+2}" y="${y+2}" width="${d-4}" height="${d-4}" fill="none" stroke="#f59e0b" stroke-width="3"/>`;if(t.lo===21&&t.m===u&&t.v===v&&!t.skip)s+=`<circle cx="${cx}" cy="${cy}" r="23" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>`}}if(t.done){t.r.forEach((v,u)=>{if(!v)s+=line(b-5,b+u*d+d/2,w-3,b+u*d+d/2,'#dc2626')});t.c.forEach((v,i)=>{if(v)s+=line(b+i*d+d/2,b-5,b+i*d+d/2,w-3,'#dc2626')})}$('matrix').setAttribute('viewBox',`0 0 ${w} ${w}`);$('matrix').innerHTML=s;$('queue').textContent='pending_rows 队列：'+(t.q.length?t.q.map(u=>'R'+u).join(' → '):'[ 空 ]');$('stats').textContent=`最大匹配 ${rm.filter(v=>v!==-1).length}/${n}`;$('code').replaceChildren(...source.map((str,i)=>{const el=document.createElement('span');el.className='line'+(i+1>=t.lo&&i+1<=t.hi?' active':'');const num=document.createElement('span');num.className='num';num.textContent=i+1;el.append(num,document.createTextNode(str));return el}));$('code').scrollTop=Math.max(0,(t.lo-3)*22);$('stepTitle').textContent=t.title;$('note').textContent=t.note;const fmt=x=>'[ '+x.join(', ')+' ]';$('vars').textContent=`u = ${t.u===-1?'—':t.u}    v = ${t.v===-1?'—':t.v}    matched_row = ${t.m===-1?'—':t.m}\nrow_match   = ${fmt(rm)}\ncol_match   = ${fmt(cm)}\nreached_row = ${fmt(t.r.map(Number))}\ncol_line    = ${fmt(t.c.map(Number))}\nrow_line    = ${fmt(t.r.map(v=>t.done?Number(!v):'?'))}`;const count=t.r.filter(v=>!v).length+t.c.filter(Boolean).length,missing=a.reduce((sum,row,u)=>sum+row.filter((v,i)=>v===0&&t.r[u]&&!t.c[i]).length,0);$('result').textContent=t.done?`最少覆盖线：${count} 条；未覆盖零：${missing} 个`:'';$('seek').max=trace.length-1;$('seek').value=pos;$('progress').textContent=`${pos+1} / ${trace.length}`;$('prev').disabled=pos===0;$('next').disabled=pos===trace.length-1}
+function go(p){pos=Math.max(0,Math.min(trace.length-1,p));render()}
+$('example').onchange=()=>load(examples[+$('example').value]);$('detail').onchange=build;$('reset').onclick=()=>go(0);$('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);$('end').onclick=()=>go(trace.length-1);$('seek').oninput=e=>go(+e.target.value);$('load').onclick=()=>{try{const m=$('custom').value.trim().split(/\n+/).map(r=>r.trim().split(/[\s,]+/).map(Number));if(m.length<1||m.length>12||m.some(r=>r.length!==m.length||r.some(v=>!Number.isFinite(v))))throw Error('请输入 1–12 阶方阵，每行用空格分隔。');$('error').textContent='';load(m)}catch(e){$('error').textContent=e.message}};document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')go(pos+1);if(e.key==='ArrowLeft')go(pos-1)});load(examples[2]);
+</script></html>
